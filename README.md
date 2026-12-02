@@ -133,3 +133,9 @@ Omni's ~1s blocks and instant finality unlock.
 
 **Every Second Counts** — DeFi where reaction time matters, on Base Sepolia and
 Unichain Sepolia with Reactive Omni in the middle.
+
+## License
+
+Business Source License 1.1 (BUSL-1.1). Source-available: you may view, modify,
+and use it for non-production purposes. It converts to the MIT License on
+2028-12-02. See [LICENSE](LICENSE).
