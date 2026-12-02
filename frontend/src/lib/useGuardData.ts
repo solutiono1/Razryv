@@ -1,0 +1,201 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPublicClient, formatUnits, http, type Hash } from 'viem'
+import { baseSepolia, lasna, unichainSepolia } from './chains'
+import { addresses, isDeployed, thresholdDefaultBps } from './config'
+import { callbackRebalanceAbi, mockPoolAbi, reactiveGuardAbi } from './abi'
+
+export type TimelineEvent = {
+  id: string
+  stage: 't0' | 't1' | 't2'
+  label: string
+  hash: Hash
+  chain: string
+}
+
+export type GuardSnapshot = {
+  demo: boolean
+  loading: boolean
+  priceBase: number | null
+  priceUni: number | null
+  thresholdBps: number
+  paused: boolean
+  gapBps: number | null
+  events: TimelineEvent[]
+}
+
+const POLL_MS = 4000
+
+/**
+ * Reads live guard state from chain when all four contract addresses are
+ * configured (see src/lib/config.ts); otherwise runs a clearly-labeled demo
+ * simulation. The real t0/t1/t2 latency number is the job of the separate
+ * latency harness (architecture.md) -- this hook only surfaces current
+ * on-chain state, not a computed full-loop time.
+ */
+export function useGuardData(): GuardSnapshot {
+  const [snapshot, setSnapshot] = useState<GuardSnapshot>({
+    demo: !isDeployed,
+    loading: isDeployed,
+    priceBase: null,
+    priceUni: null,
+    thresholdBps: thresholdDefaultBps,
+    paused: false,
+    gapBps: null,
+    events: [],
+  })
+  const seen = useRef(new Set<string>())
+
+  useEffect(() => {
+    if (!isDeployed) {
+      // Demo mode: a calm sine drift that occasionally crosses the
+      // threshold, so the gap gauge has something honest-looking to show
+      // before Phase 2 (live deploy) is unblocked.
+      const start = Date.now()
+      const id = setInterval(() => {
+        const t = (Date.now() - start) / 1000
+        const drift = Math.sin(t / 3) * 22 + Math.sin(t / 11) * 6
+        const base = 3400
+        const priceBase = base
+        const priceUni = base + drift
+        const gapBps = Math.round((Math.abs(drift) / base) * 10000)
+        setSnapshot((prev) => ({
+          ...prev,
+          demo: true,
+          loading: false,
+          priceBase,
+          priceUni,
+          gapBps,
+        }))
+      }, 400)
+      return () => clearInterval(id)
+    }
+
+    const clientBase = createPublicClient({ chain: baseSepolia, transport: http() })
+    const clientUni = createPublicClient({ chain: unichainSepolia, transport: http() })
+    const clientLasna = createPublicClient({ chain: lasna, transport: http() })
+
+    let cancelled = false
+
+    async function poll() {
+      try {
+        const [priceBaseRaw, priceUniRaw, thresholdBps, paused] = await Promise.all([
+          clientLasna.readContract({
+            address: addresses.guard!,
+            abi: reactiveGuardAbi,
+            functionName: 'priceBase',
+          }),
+          clientLasna.readContract({
+            address: addresses.guard!,
+            abi: reactiveGuardAbi,
+            functionName: 'priceUni',
+          }),
+          clientLasna.readContract({
+            address: addresses.guard!,
+            abi: reactiveGuardAbi,
+            functionName: 'thresholdBps',
+          }),
+          clientLasna.readContract({
+            address: addresses.guard!,
+            abi: reactiveGuardAbi,
+            functionName: 'paused',
+          }),
+        ])
+
+        const priceBase = Number(formatUnits(priceBaseRaw, 18))
+        const priceUni = Number(formatUnits(priceUniRaw, 18))
+        const gapBps =
+          priceBase > 0 ? Math.round((Math.abs(priceBase - priceUni) / priceBase) * 10000) : null
+
+        if (!cancelled) {
+          setSnapshot((prev) => ({
+            ...prev,
+            demo: false,
+            loading: false,
+            priceBase,
+            priceUni,
+            thresholdBps: Number(thresholdBps),
+            paused,
+            gapBps,
+          }))
+        }
+      } catch {
+        // RPC hiccup -- keep showing the last good snapshot rather than
+        // flashing an error state on a public testnet endpoint.
+      }
+    }
+
+    async function pollEvents() {
+      try {
+        const [baseLogs, uniLogs, rebalancedLogs] = await Promise.all([
+          addresses.poolBase
+            ? clientBase.getContractEvents({
+                address: addresses.poolBase,
+                abi: mockPoolAbi,
+                eventName: 'Sync',
+                fromBlock: 'earliest',
+                toBlock: 'latest',
+              })
+            : Promise.resolve([]),
+          addresses.poolUni
+            ? clientUni.getContractEvents({
+                address: addresses.poolUni,
+                abi: mockPoolAbi,
+                eventName: 'Sync',
+                fromBlock: 'earliest',
+                toBlock: 'latest',
+              })
+            : Promise.resolve([]),
+          addresses.callback
+            ? clientUni.getContractEvents({
+                address: addresses.callback,
+                abi: callbackRebalanceAbi,
+                eventName: 'Rebalanced',
+                fromBlock: 'earliest',
+                toBlock: 'latest',
+              })
+            : Promise.resolve([]),
+        ])
+
+        const next: TimelineEvent[] = []
+        for (const log of baseLogs.slice(-5)) {
+          const id = `t0-${log.transactionHash}`
+          if (!seen.current.has(id)) seen.current.add(id)
+          next.push({ id, stage: 't0', label: 'Sync - Base Sepolia', hash: log.transactionHash!, chain: 'base' })
+        }
+        for (const log of uniLogs.slice(-5)) {
+          const id = `t0-${log.transactionHash}`
+          if (!seen.current.has(id)) seen.current.add(id)
+          next.push({ id, stage: 't0', label: 'Sync - Unichain Sepolia', hash: log.transactionHash!, chain: 'unichain' })
+        }
+        for (const log of rebalancedLogs.slice(-5)) {
+          const id = `t2-${log.transactionHash}`
+          if (!seen.current.has(id)) seen.current.add(id)
+          next.push({ id, stage: 't2', label: 'Rebalanced - Unichain', hash: log.transactionHash!, chain: 'unichain' })
+        }
+
+        if (!cancelled && next.length) {
+          setSnapshot((prev) => ({
+            ...prev,
+            events: [...prev.events, ...next.filter((e) => !prev.events.some((p) => p.id === e.id))].slice(-20),
+          }))
+        }
+      } catch {
+        // same RPC-hiccup tolerance as poll()
+      }
+    }
+
+    poll()
+    pollEvents()
+    const id = setInterval(() => {
+      poll()
+      pollEvents()
+    }, POLL_MS)
+
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [])
+
+  return snapshot
+}

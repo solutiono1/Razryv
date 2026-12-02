@@ -1,0 +1,18 @@
+# deps
+node_modules/
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# secrets
+.env
+
+# build output
+dist/
+frontend/dist/
+
+# os
+.DS_Store
+Thumbs.db
+*.log
