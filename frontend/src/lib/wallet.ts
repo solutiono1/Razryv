@@ -1,12 +1,13 @@
 import {
   createWalletClient,
   custom,
+  http,
   type Address,
   type Hex,
   type WalletClient,
 } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
-import { baseSepolia } from './chains'
+import { baseSepolia, lasna } from './chains'
 
 const STORAGE_KEY = 'razryv.vault.v1'
 
@@ -46,6 +47,7 @@ async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKe
 export async function createVault(passphrase: string): Promise<Address> {
   const privateKey = generatePrivateKey()
   const account = privateKeyToAccount(privateKey)
+  setActiveKey(privateKey)
 
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
@@ -90,7 +92,9 @@ export async function unlockVault(passphrase: string): Promise<Hex> {
     key,
     b64ToBuf(vault.ciphertext),
   )
-  return new TextDecoder().decode(plaintext) as Hex
+  const hex = new TextDecoder().decode(plaintext) as Hex
+  setActiveKey(hex)
+  return hex
 }
 
 export function clearVault() {
@@ -124,4 +128,20 @@ export async function connectInjected(): Promise<{ address: Address; client: Wal
     transport: custom(provider),
   })
   return { address, client }
+}
+
+// ---- active signer (in-memory, current session only) ----
+let activeKey: Hex | null = null
+
+export function setActiveKey(pk: Hex) {
+  activeKey = pk
+}
+
+export function getGuardWriteClient(): WalletClient | null {
+  if (!activeKey) return null
+  return createWalletClient({
+    chain: lasna,
+    transport: http(),
+    account: privateKeyToAccount(activeKey),
+  })
 }

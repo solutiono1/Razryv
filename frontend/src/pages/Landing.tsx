@@ -1,23 +1,17 @@
 import Hero from '../components/Hero'
-import Console from '../components/Console'
-import Features from '../components/Features'
-import Monitor from '../components/Monitor'
+import HowItWorks from '../components/HowItWorks'
 import UseCases from '../components/UseCases'
-import OnChain from '../components/OnChain'
 import FAQ from '../components/FAQ'
-import CTA from '../components/CTA'
+import Footer from '../components/Footer'
 
 export default function Landing() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-brand-50">
       <Hero />
-      <Console />
-      <Features />
-      <Monitor />
+      <HowItWorks />
       <UseCases />
-      <OnChain />
       <FAQ />
-      <CTA />
-    </>
+      <Footer />
+    </div>
   )
 }

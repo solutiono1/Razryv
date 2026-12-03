@@ -1,8 +1,19 @@
 import type { Address } from 'viem'
 
-function readAddress(key: string): Address | undefined {
-  const value = import.meta.env[key as keyof ImportMetaEnv] as string | undefined
-  if (!value) return undefined
+// Public deployed addresses (contracts/DEPLOYED.md). Hardcoded as defaults so a
+// fresh clone runs LIVE with no .env setup; env vars override them if present.
+// These are public on-chain addresses, not secrets.
+const DEPLOYED_DEFAULTS: Record<string, string> = {
+  VITE_POOL_BASE_ADDRESS: '0x45b296E0b3231d4f99f49ed5ca1F8D8b93f2CfC2',
+  VITE_POOL_UNI_ADDRESS: '0x68E836536804520E336A38D0ceD68E49B45D2b9d',
+  VITE_GUARD_ADDRESS: '0x68E836536804520E336A38D0ceD68E49B45D2b9d',
+  VITE_CALLBACK_ADDRESS: '0x45b296E0b3231d4f99f49ed5ca1F8D8b93f2CfC2',
+}
+
+function readAddress(key: string): Address {
+  const value =
+    (import.meta.env[key as keyof ImportMetaEnv] as string | undefined) ||
+    DEPLOYED_DEFAULTS[key]
   return value as Address
 }
 
@@ -13,11 +24,11 @@ export const addresses = {
   callback: readAddress('VITE_CALLBACK_ADDRESS'),
 }
 
-// The live loop (Phase 2) is blocked on a funded deploy wallet as of writing
-// (see internal/status-and-handoff.md). Until all four addresses are set via
-// env, the dashboard runs in demo mode with simulated numbers, clearly
-// labeled, rather than pretending a loop that hasn't fired yet.
+// Always true with the hardcoded defaults above (the live deploy is real).
 export const isDeployed =
-  !!addresses.poolBase && !!addresses.poolUni && !!addresses.guard && !!addresses.callback
+  !!addresses.poolBase &&
+  !!addresses.poolUni &&
+  !!addresses.guard &&
+  !!addresses.callback
 
-export const thresholdDefaultBps = 150 // 1.50%, matches PROJECT_BRIEF.md example
+export const thresholdDefaultBps = 150 // 1.50%, matches the live guard

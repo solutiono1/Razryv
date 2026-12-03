@@ -1,103 +1,89 @@
 import { Link } from 'react-router-dom'
-import Logo from './Logo'
 
 const cols = [
   {
-    h: 'Product',
+    h: 'PRODUCT',
     links: [
-      { label: 'Overview', href: '/' },
-      { label: 'Guard console', href: '/#loop' },
-      { label: 'Latency', href: '/#latency' },
-      { label: 'FAQ', href: '/#docs' },
+      { label: 'Guard console', href: '/dashboard' },
+      { label: 'How it works', href: '/#product' },
+      { label: 'Use cases', href: '/#usecases' },
     ],
   },
   {
-    h: 'Company',
+    h: 'RESOURCES',
     links: [
-      { label: 'About', href: '/#about' },
-      { label: 'Blog', href: '#' },
+      { label: 'FAQ', href: '/#faq' },
+      { label: 'Documentation', href: '#' },
+      { label: 'Status', href: '#' },
+    ],
+  },
+  {
+    h: 'COMPANY',
+    links: [
+      { label: 'About', href: '#' },
       { label: 'Contact', href: '#' },
     ],
   },
   {
-    h: 'Legal',
+    h: 'LEGAL',
     links: [
-      { label: 'Privacy', href: '#' },
       { label: 'Terms', href: '#' },
-    ],
-  },
-  {
-    h: 'Social',
-    links: [
-      { label: 'X', href: '#' },
-      { label: 'GitHub', href: '#' },
+      { label: 'Privacy', href: '#' },
     ],
   },
 ]
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/5 bg-ink-2">
-      <div className="mx-auto max-w-6xl px-6 py-16">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <Link to="/" aria-label="Razryv home">
-              <Logo />
-            </Link>
-            <p className="mt-3 text-sm text-white/40">
-              The gap, closed in ~1 second.
-            </p>
+    <footer className="relative overflow-hidden bg-ink pt-16">
+      <img
+        src="/footer-ascii.jpg"
+        alt=""
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-cover object-bottom"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(14,12,46,0.82) 0%, rgba(14,12,46,0.6) 50%, rgba(14,12,46,0.88) 100%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap justify-between gap-12 px-12">
+        {cols.map((c) => (
+          <div key={c.h} className="flex min-w-[160px] flex-col gap-3">
+            <span className="font-mono text-[11px] tracking-[0.06em] text-cream/45">{c.h}</span>
+            {c.links.map((l) =>
+              l.href.startsWith('/') ? (
+                <Link
+                  key={l.label}
+                  to={l.href}
+                  className="inline-block text-sm text-cream/75 transition-all duration-200 hover:translate-x-1 hover:text-cream"
+                >
+                  {l.label}
+                </Link>
+              ) : (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  className="inline-block text-sm text-cream/75 transition-all duration-200 hover:translate-x-1 hover:text-cream"
+                >
+                  {l.label}
+                </a>
+              ),
+            )}
           </div>
-          <Link
-            to="/onboarding"
-            className="inline-flex w-fit rounded-full bg-warn px-4 py-2 text-sm font-medium text-black transition hover:brightness-110"
-          >
-            Launch app
-          </Link>
-        </div>
-
-        <div className="mt-12 grid grid-cols-2 gap-8 sm:grid-cols-4">
-          {cols.map((c) => (
-            <div key={c.h}>
-              <h4 className="text-sm font-medium text-white/40">{c.h}</h4>
-              <ul className="mt-3 space-y-2">
-                {c.links.map((l) => (
-                  <li key={l.label}>
-                    {l.href.startsWith('/') ? (
-                      <Link
-                        to={l.href}
-                        className="text-sm text-white/60 transition hover:text-warn"
-                      >
-                        {l.label}
-                      </Link>
-                    ) : (
-                      <a
-                        href={l.href}
-                        className="text-sm text-white/60 transition hover:text-warn"
-                      >
-                        {l.label}
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/5 pt-8 text-xs text-white/30 sm:flex-row sm:items-center sm:justify-between">
-          <span>Razryv, built for the Reactive Omni Buildathon</span>
-          <span>Built on Reactive Omni</span>
-        </div>
+        ))}
       </div>
 
-      <div aria-hidden className="pointer-events-none select-none pb-2 text-center">
-        <span
-          className="block bg-gradient-to-b from-white/10 to-white/0 bg-clip-text text-[20vw] font-semibold leading-none tracking-tighter text-transparent sm:text-[16vw]"
-          style={{ WebkitTextStroke: '1px rgba(242,165,65,0.06)' }}
-        >
-          RAZRYV
-        </span>
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-12 pb-6 pt-12 font-mono text-[11px] tracking-[0.04em] text-cream/35">
+        <span>&copy; 2026 RAZRYV</span>
+        <span>EVERY SECOND COUNTS</span>
+      </div>
+
+      <div className="relative z-10 overflow-hidden pb-4 text-center">
+        <span className="font-serif text-[180px] leading-none text-cream/[0.09]">RAZRYV</span>
       </div>
     </footer>
   )

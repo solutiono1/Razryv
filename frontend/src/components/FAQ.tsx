@@ -1,66 +1,41 @@
-import { useState } from 'react'
-import Reveal from './Reveal'
-
 const faqs = [
   {
-    q: 'What is Razryv?',
-    a: 'An on-chain guard that watches the ETH/USDC price across two chains and rebalances you when the gap crosses your threshold.',
+    q: 'What chains does Razryv watch today?',
+    a: "Base Sepolia and Unichain Sepolia, coordinated through Reactive Network's Lasna testnet.",
   },
   {
-    q: 'Is it a bot?',
-    a: 'No. The rule lives in a reactive contract on Reactive Network. It fires on-chain, with no server and no operator.',
+    q: 'Who holds the keys?',
+    a: 'You do. Razryv is self custody only and never holds a private key on your behalf.',
   },
   {
-    q: 'Does Razryv hold my funds?',
-    a: 'No. Self-custody. Razryv only executes the rule you signed.',
+    q: 'How fast is about one second, really?',
+    a: 'That is the measured full loop time from the origin Sync event to the destination callback, not an estimate.',
   },
   {
-    q: 'Which chains?',
-    a: 'Base Sepolia and Unichain Sepolia, with Reactive Omni in the middle (~1s blocks, instant finality).',
-  },
-  {
-    q: 'Why does ~1 second matter?',
-    a: 'A price gap is a race. React in 1s and you close it before it widens, and before a bot front-runs you.',
+    q: 'Is this live on mainnet?',
+    a: 'Not yet. Razryv is running on public testnets while the full loop is measured and proven.',
   },
 ]
 
-function Item({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="border-b border-white/10 last:border-b-0">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between py-5 text-left"
-      >
-        <span className="text-[15px] font-medium">{q}</span>
-        <span
-          className={`text-white/40 transition-transform duration-200 ${
-            open ? 'rotate-45' : ''
-          }`}
-        >
-          +
-        </span>
-      </button>
-      {open && <p className="pb-5 text-sm leading-relaxed text-white/50">{a}</p>}
-    </div>
-  )
-}
-
 export default function FAQ() {
   return (
-    <section id="docs" className="mx-auto max-w-3xl px-6 py-24">
-      <Reveal className="text-center">
-        <h2 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-          Common questions
-        </h2>
-      </Reveal>
-      <Reveal delay={0.1} className="mt-12">
-        <div className="rounded-[24px] border border-white/10 bg-panel px-6">
-          {faqs.map((f) => (
-            <Item key={f.q} {...f} />
-          ))}
-        </div>
-      </Reveal>
+    <section id="faq" className="flex flex-col items-center gap-12 bg-brand-50 px-6 py-24">
+      <h2 className="text-center font-serif text-4xl tracking-tight text-navy">
+        Questions, answered plainly.
+      </h2>
+      <div className="w-full max-w-[720px] overflow-hidden rounded-2xl border border-brand-200">
+        {faqs.map((f, i) => (
+          <div
+            key={f.q}
+            className={`flex flex-col gap-2 px-6 py-6 transition-colors duration-200 hover:bg-brand-200/25 ${
+              i !== faqs.length - 1 ? 'border-b border-brand-200' : ''
+            }`}
+          >
+            <span className="text-base font-semibold text-navy">{f.q}</span>
+            <span className="text-sm leading-relaxed text-slate">{f.a}</span>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

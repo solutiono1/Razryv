@@ -2,12 +2,14 @@
 
 > ⚠️ **Every agent updates this file at START, on every milestone, and at STOP.** Never leave stale. Dump context here before hitting limits.
 
-## Current status (last updated: 2026-12-02 — build mode)
-**Phase:** 4 ✅ **harness built + running** · all technical work done · submission prep left.
+## Current status (last updated: 2026-12-03 — build mode)
+**Phase:** 4 ✅ **harness built + running** · frontend rebuilt to confirmed design · submission prep left.
 **Mode:** BUILD.
 
 ### Done ✅
 - Research + docs. Frontend handed to Claude (do NOT touch).
+- **Frontend rebuilt (Claude, 2026-12-03):** Landing, Onboarding, Dashboard rewritten end to end to match the owner-confirmed "Tension and Rupture" design system (see `internal/design/razryv-DESIGN.md` and the Artifact mockup linked there). `npx tsc --noEmit` clean, `npm run build` clean. Dev server running at `http://localhost:5173`.
+- **Dashboard wired to the real Lasna deploy:** `frontend/.env` (gitignored) now has all four addresses from `contracts/DEPLOYED.md`, so the guard console reads live chain state instead of demo mode.
 - Contracts (RazryvPool / ReactiveGuard / CallbackRebalance) — `forge test` 4/4.
 - **Deployed (real, Lasna testnet)** + live loop verified. See `contracts/DEPLOYED.md`.
 - **Harness (`harness/`)** — re-triggers loop, measures t0/t1/t2, runs naive-bot head-to-head. Run: `cd harness && npx tsx src/index.ts`.

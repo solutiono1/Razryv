@@ -1,15 +1,20 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import Nav from './components/Nav'
-import Footer from './components/Footer'
-import Grain from './components/Grain'
-import Landing from './pages/Landing'
-import Onboarding from './pages/Onboarding'
-import Dashboard from './pages/Dashboard'
+
+const Landing = lazy(() => import('./pages/Landing'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-ink">
+      <span className="h-2 w-2 animate-pulse rounded-full bg-ember" />
+    </div>
+  )
+}
 
 export default function App() {
   const { pathname, hash } = useLocation()
-  const showFooter = pathname === '/'
 
   useEffect(() => {
     if (!hash) return
@@ -18,17 +23,12 @@ export default function App() {
   }, [pathname, hash])
 
   return (
-    <div className="min-h-screen bg-ink text-white">
-      <Grain />
-      <Nav />
-      <main>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-        </Routes>
-      </main>
-      {showFooter && <Footer />}
-    </div>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
+    </Suspense>
   )
 }

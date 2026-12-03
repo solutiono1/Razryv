@@ -126,7 +126,7 @@ export function useGuardData(): GuardSnapshot {
 
     async function pollEvents() {
       try {
-        const [baseLogs, uniLogs, rebalancedLogs] = await Promise.all([
+        const [baseLogs, uniLogs, rebalancedLogs, gapLogs] = await Promise.all([
           addresses.poolBase
             ? clientBase.getContractEvents({
                 address: addresses.poolBase,
@@ -154,6 +154,15 @@ export function useGuardData(): GuardSnapshot {
                 toBlock: 'latest',
               })
             : Promise.resolve([]),
+          addresses.guard
+            ? clientLasna.getContractEvents({
+                address: addresses.guard,
+                abi: reactiveGuardAbi,
+                eventName: 'GapCrossed',
+                fromBlock: 'earliest',
+                toBlock: 'latest',
+              })
+            : Promise.resolve([]),
         ])
 
         const next: TimelineEvent[] = []
@@ -171,6 +180,11 @@ export function useGuardData(): GuardSnapshot {
           const id = `t2-${log.transactionHash}`
           if (!seen.current.has(id)) seen.current.add(id)
           next.push({ id, stage: 't2', label: 'Rebalanced - Unichain', hash: log.transactionHash!, chain: 'unichain' })
+        }
+        for (const log of gapLogs.slice(-5)) {
+          const id = `t1-${log.transactionHash}`
+          if (!seen.current.has(id)) seen.current.add(id)
+          next.push({ id, stage: 't1', label: 'GapCrossed - Lasna', hash: log.transactionHash!, chain: 'lasna' })
         }
 
         if (!cancelled && next.length) {

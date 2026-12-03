@@ -1,44 +1,33 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { EASE } from '../lib/anim'
-import Logo from './Logo'
-import NavMenu from './NavMenu'
 
 export default function Nav() {
-  const [open, setOpen] = useState(false)
-
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE }}
-      className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-ink/70 backdrop-blur-xl"
-    >
-      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-6">
-        <Link to="/" aria-label="Razryv home" className="justify-self-start">
-          <Logo />
-        </Link>
-
-        <button
-          onClick={() => setOpen(true)}
-          className="flex items-center gap-2 justify-self-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 transition hover:border-white/20 hover:text-white"
-        >
-          <svg width="13" height="10" viewBox="0 0 13 10" fill="none" aria-hidden>
-            <path d="M0 1h13M0 5h13M0 9h13" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-          </svg>
-          Menu
-        </button>
-
+    <nav className="relative z-10 w-full border-b border-cream/10 bg-navy/75 backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-8 py-5">
+        <span className="font-sans text-[17px] font-semibold tracking-[0.05em] text-cream">RAZRYV</span>
+        <div className="flex flex-wrap gap-1">
+          {[
+            { label: 'Product', href: '#product' },
+            { label: 'Use cases', href: '#usecases' },
+            { label: 'FAQ', href: '#faq' },
+          ].map((l) => (
+            <a
+              key={l.label}
+              href={l.href}
+              className="group relative rounded-lg px-3.5 py-2 text-sm font-medium text-cream/60 transition-colors hover:text-cream"
+            >
+              {l.label}
+              <span className="absolute inset-x-3.5 bottom-1 h-px origin-left scale-x-0 bg-ember transition-transform duration-300 group-hover:scale-x-100" />
+            </a>
+          ))}
+        </div>
         <Link
           to="/onboarding"
-          className="justify-self-end rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/90"
+          className="rounded-[10px] bg-ember px-5.5 py-3 text-sm font-semibold text-navy transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(255,122,51,0.35)] hover:brightness-105"
         >
-          Launch app
+          Launch the guard
         </Link>
       </div>
-
-      <NavMenu open={open} onClose={() => setOpen(false)} />
-    </motion.header>
+    </nav>
   )
 }

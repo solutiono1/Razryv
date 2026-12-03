@@ -1,6 +1,7 @@
 // Razryv harness config. Testnet-only throwaway key (never a real one).
-export const PRIVATE_KEY =
-  '0xREDACTED'
+// The key is NOT committed: it lives in harness/.env (gitignored) and is read
+// from the environment here. See .env.example.
+export const PRIVATE_KEY = (process.env.PRIVATE_KEY || '') as `0x${string}`
 export const WALLET = '0x054de550faB8561420Ac0DC513d7058599ac8CDf'
 
 // Deployed contracts (see contracts/DEPLOYED.md)
