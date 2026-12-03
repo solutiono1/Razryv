@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 export default function Nav() {
   return (
     <nav className="fixed inset-x-0 top-0 z-50 w-full border-b border-cream/10 bg-navy/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-8">
-        <span className="font-sans text-[17px] font-semibold tracking-[0.05em] text-cream">RAZRYV</span>
-        <div className="flex flex-wrap gap-1">
+      <div className="mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-4 px-6 sm:px-8">
+        <span className="shrink-0 font-sans text-[17px] font-semibold tracking-[0.05em] text-cream">RAZRYV</span>
+        <div className="hidden gap-1 sm:flex">
           {[
             { label: 'Product', href: '#product' },
             { label: 'Use cases', href: '#usecases' },
@@ -23,7 +23,7 @@ export default function Nav() {
         </div>
         <Link
           to="/onboarding"
-          className="rounded-[10px] bg-ember px-5.5 py-3 text-sm font-semibold text-navy transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(255,122,51,0.35)] hover:brightness-105"
+          className="shrink-0 rounded-[10px] bg-ember px-4 py-2.5 text-sm font-semibold text-navy transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(255,122,51,0.35)] hover:brightness-105 sm:px-5.5 sm:py-3"
         >
           Launch the guard
         </Link>

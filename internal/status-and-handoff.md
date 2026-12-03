@@ -21,12 +21,41 @@
 - `npx tsc --noEmit` clean, `npm run build` clean, dev server HMR-confirmed serving the fix.
 
 ### Doing / next ▶️
-- [ ] **Push commit `d5fcf46` to `origin/main`** — not done yet, holding for owner confirmation since it's a live public repo that Cloudflare Pages auto-deploys from.
+- [x] Pushed to `origin/main` (owner confirmed). README rewritten (cut marketing language,
+  added real contract mechanics + an honest "what's real and what's simplified" section),
+  screenshots recaptured live, nav made sticky, real chain logos added, hero illustration
+  swapped for a demo-video placeholder.
+- [x] **General audit against `internal/audits.md`** (Claude, 2026-12-03):
+  - A (contract security): payload `address(0)` ✓, `onlySystem` ✓, `onlyServiceProvider`+`onlyCallbackSender` ✓,
+    deployment order ✓ (verified against `deploy.sh`), no block-count timers ✓, staleness now documented in README.
+    **Open finding, not auto-fixed:** `ReactiveGuard._requestRebalance` sets `gasLimit: 1000000`,
+    which is above this file's own "reactive ≤ 900k" rule. The live deploy already works (real
+    callback fired, no `CallbackFailure`, see `DEPLOYED.md`), so this is flagged for the owner to
+    decide, not silently redeployed - changing it would orphan the documented tx hashes/addresses.
+  - B/C (judging criteria / judge's 3 questions): satisfied, see README.
+  - D (design audit in `internal/audits.md`/`design.md`): that checklist still describes the
+    earlier "electric blue + SF Pro + console chrome" direction, superseded by the owner-approved
+    "Tension and Rupture" system. Internal docs are stale, not the shipped product; not rewritten
+    (out of scope for this pass, low priority since judges see the README, not `internal/`).
+  - E (submission readiness): repo confirmed public, addresses + tx hashes in README, demo video
+    still outstanding (not my task).
+  - F (frontend build audit): `npm run build` clean; verified **zero console errors/warnings/exceptions**
+    on `/`, `/onboarding`, `/dashboard` via a real DevTools Protocol check (not just HTTP 200s).
+    Found and fixed a real mobile bug: `Nav`'s links wrapped at narrow widths and the CTA button
+    spilled over the hero headline below a fixed-height bar. Fixed by hiding the middle links under
+    `sm:` and keeping nav to a single row on mobile. Confirmed via CDP mobile-emulated screenshots
+    before/after (the plain `--screenshot --window-size` CLI flag gives misleading mobile renders;
+    `Emulation.setDeviceMetricsOverride` is the trustworthy check).
+  - G (contract build audit): `forge test` 4/4. `check_rc_source` (Reactive MCP) not run - that MCP
+    isn't connected in this session, so this one item is unverified, not failing.
+  - Git/secrets sweep: full history scanned for private-key patterns, none found; only `.env.example`
+    files (placeholders) are tracked, real `.env` files are gitignored and were never committed.
 - [ ] Demo video <3min (Claude/user).
 - [ ] Submit on DoraHacks before **Dec 5 20:00 UTC**.
 
 ### Blockers / open questions
-- Owner to confirm push to origin/main (triggers a live redeploy of razryv.pages.dev).
+- Owner to decide on the `gasLimit: 1000000` vs. the documented 900k ceiling (see audit above) -
+  works today, but worth a call before relying on it further.
 - Video (not my task).
 
 ### Handoff notes

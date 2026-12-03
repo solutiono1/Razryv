@@ -120,6 +120,10 @@ fresh chains. Chain ID disambiguates; this isn't a bug.
   session wallet is active, which fails unless that wallet happens to be
   the guard's `owner`. It's there to show the write path exists, not as a
   working admin panel for an arbitrary visitor.
+- `priceBase` and `priceUni` are each the last price the guard has seen on
+  that chain, not a live read at comparison time. If one chain goes quiet
+  (no `Sync` for a while) its side of the gap is stale until the next
+  event. This is inherent to a last-known-value design, not hidden by it.
 - The self-custody wallet (PBKDF2 + AES-GCM, Web Crypto, browser-only,
   never leaves the device) hasn't had a security review. Don't put real
   funds behind it.
