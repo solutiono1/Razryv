@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 
 export default function Nav() {
   return (
-    <nav className="relative z-10 w-full border-b border-cream/10 bg-navy/75 backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-8 py-5">
+    <nav className="fixed inset-x-0 top-0 z-50 w-full border-b border-cream/10 bg-navy/75 backdrop-blur-xl">
+      <div className="mx-auto flex h-[76px] w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-8">
         <span className="font-sans text-[17px] font-semibold tracking-[0.05em] text-cream">RAZRYV</span>
         <div className="flex flex-wrap gap-1">
           {[

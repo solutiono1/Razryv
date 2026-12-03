@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { EASE } from '../lib/anim'
 import Nav from './Nav'
-import GapSplit from './GapSplit'
+import DemoWalkthrough from './DemoWalkthrough'
 import BuiltOn from './BuiltOn'
 
 function Fade({ delay, children }: { delay: number; children: React.ReactNode }) {
@@ -36,6 +36,7 @@ export default function Hero() {
 
       <div className="relative z-10">
         <Nav />
+        <div className="h-[76px]" aria-hidden />
 
         <section className="mx-auto flex max-w-[880px] flex-col items-center gap-6 px-6 pb-12 pt-14 text-center">
           <Fade delay={0.08}>
@@ -73,7 +74,7 @@ export default function Hero() {
 
         <Fade delay={0.3}>
           <section className="mx-auto max-w-[880px] px-6 pb-18">
-            <GapSplit basePrice={3214.08} uniPrice={3241.76} gapPct={0.86} breached variant="glass" />
+            <DemoWalkthrough />
           </section>
         </Fade>
 
