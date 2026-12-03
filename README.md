@@ -9,6 +9,25 @@ automatically. No bot, no solver, no counterparty.
 
 Built for the **Reactive Omni Buildathon** · track **Every Second Counts**.
 
+![Track](https://img.shields.io/badge/track-Every%20Second%20Counts-3478F6)
+![Status](https://img.shields.io/badge/status-live%20on%20Lasna%20testnet-28c840)
+![License](https://img.shields.io/badge/license-BUSL--1.1-3478F6)
+
+---
+
+## Quickstart
+
+```bash
+git clone https://github.com/solutiono1/Razryv.git
+cd Razryv/frontend
+npm install
+npm run dev        # → http://localhost:5173
+```
+
+The dashboard reads live chain state with zero setup: current Base and Unichain
+prices, the gap, the threshold, and the real `Sync → GapCrossed → Rebalanced`
+timeline.
+
 ---
 
 ## The demo (the full loop, on-chain)
@@ -91,31 +110,36 @@ razryv/
 └── frontend/               # Vite + React landing page + dashboard
 ```
 
-## Build & test
+## Run it
 
+### Frontend (live, zero setup)
 ```bash
-# contracts (requires Foundry)
-cd contracts
-forge install          # or: git clone deps into lib/ (see below)
-forge test             # 4 passing
-
-# harness (requires Node)
-cd harness
-npm install
-npx tsx src/index.ts   # re-triggers the loop + measures latency
-
-# frontend
 cd frontend
 npm install
-npm run dev
+npm run dev          # → http://localhost:5173
 ```
+Deployed addresses are baked in, so the dashboard reads live chain state with no
+`.env` required.
 
-Dependencies in `contracts/lib/` are gitignored. Install them with:
-
+### Contracts (build + test)
+```bash
+cd contracts
+forge build
+forge test           # 4 passing
+```
+Dependencies in `contracts/lib/` are gitignored; clone them first:
 ```bash
 cd contracts/lib
 git clone --depth 1 https://github.com/Reactive-Network/reactive-lib-omni.git reactive-lib-omni
 git clone --depth 1 https://github.com/foundry-rs/forge-std.git forge-std
+```
+
+### Harness (owner only, re-triggers the live loop)
+```bash
+cd harness
+npm install
+cp .env.example .env   # paste the deploy key (testnet only, gitignored)
+npm run measure        # re-triggers the loop, measures t0/t1/t2 + bot head-to-head
 ```
 
 ---
