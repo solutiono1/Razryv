@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
+import Logo from './Logo'
 
 export default function Nav() {
   return (
     <nav className="fixed inset-x-0 top-0 z-50 w-full border-b border-cream/10 bg-navy/75 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-4 px-6 sm:px-8">
-        <span className="shrink-0 font-sans text-[17px] font-semibold tracking-[0.05em] text-cream">RAZRYV</span>
+        <Link to="/" className="shrink-0 text-cream">
+          <Logo size={26} />
+        </Link>
         <div className="hidden gap-1 sm:flex">
           {[
             { label: 'Product', href: '#product' },

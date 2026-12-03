@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0a0908"/>
-  <path d="M8 12.5h7M17 12.5h7" stroke="#5aadff" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M8 19.5h5M14 19.5h10" stroke="#3478F6" stroke-width="2.5" stroke-linecap="round"/>
+  <defs>
+    <clipPath id="fav-top"><rect x="0" y="0" width="100" height="64"/></clipPath>
+    <clipPath id="fav-bot"><rect x="0" y="68" width="100" height="40"/></clipPath>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="#0E0C2E"/>
+  <g transform="translate(-0.5625,0.375) scale(0.3125)">
+    <path d="M48,52 L62,52 L80,82 L66,82 Z" fill="#FF7A33"/>
+    <rect x="26" y="18" width="15" height="64" fill="#F3EEDD"/>
+    <path d="M41,18 H59 A16,16 0 0 1 59,50 H41 Z" fill="#F3EEDD"/>
+    <g clip-path="url(#fav-top)" transform="translate(-2,-3)"><path d="M48,52 L62,52 L80,82 L66,82 Z" fill="#F3EEDD"/></g>
+    <g clip-path="url(#fav-bot)" transform="translate(2,3)"><path d="M48,52 L62,52 L80,82 L66,82 Z" fill="#F3EEDD"/></g>
+  </g>
 </svg>
