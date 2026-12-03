@@ -4,6 +4,7 @@ import { useGuardData } from '../lib/useGuardData'
 import { reactiveGuardAbi } from '../lib/abi'
 import { addresses, thresholdDefaultBps } from '../lib/config'
 import { getGuardWriteClient } from '../lib/wallet'
+import { lasna } from '../lib/chains'
 import GapSplit from '../components/GapSplit'
 import Halftone from '../components/Halftone'
 
@@ -39,6 +40,8 @@ export default function Dashboard() {
         abi: reactiveGuardAbi,
         functionName: 'setThreshold',
         args: [BigInt(previewBps)],
+        chain: lasna,
+        account: client.account!,
       })
       setApplyStatus('Threshold updated on-chain.')
     } catch {

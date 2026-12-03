@@ -24,6 +24,13 @@ export type GuardSnapshot = {
 }
 
 const POLL_MS = 4000
+// Public testnet RPCs cap eth_getLogs range tightly and differ per chain
+// (measured: Base Sepolia 200 blocks, Unichain Sepolia 1000, Lasna higher).
+// 150 clears all three with margin. Only the initial load needs the window;
+// every later poll advances each stream's own cursor by just the new blocks.
+const INITIAL_WINDOW = 150n
+
+type LogCursorKey = 'baseSync' | 'uniSync' | 'uniRebalanced' | 'lasnaGap'
 
 /**
  * Reads live guard state from chain when all four contract addresses are
@@ -44,6 +51,12 @@ export function useGuardData(): GuardSnapshot {
     events: [],
   })
   const seen = useRef(new Set<string>())
+  const cursors = useRef<Record<LogCursorKey, bigint | null>>({
+    baseSync: null,
+    uniSync: null,
+    uniRebalanced: null,
+    lasnaGap: null,
+  })
 
   useEffect(() => {
     if (!isDeployed) {
@@ -124,44 +137,76 @@ export function useGuardData(): GuardSnapshot {
       }
     }
 
+    async function fetchWindowed<T>(
+      key: LogCursorKey,
+      latestBlock: bigint,
+      fn: (fromBlock: bigint, toBlock: bigint) => Promise<T[]>,
+    ): Promise<T[]> {
+      const cursor = cursors.current[key]
+      const fromBlock = cursor ?? (latestBlock > INITIAL_WINDOW ? latestBlock - INITIAL_WINDOW : 0n)
+      try {
+        const logs = await fn(fromBlock, latestBlock)
+        cursors.current[key] = latestBlock + 1n
+        return logs
+      } catch {
+        // Leave the cursor where it was so the next poll retries this
+        // window rather than silently skipping blocks.
+        return []
+      }
+    }
+
     async function pollEvents() {
       try {
+        const [baseLatest, uniLatest, lasnaLatest] = await Promise.all([
+          addresses.poolBase ? clientBase.getBlockNumber() : Promise.resolve(null),
+          addresses.poolUni || addresses.callback ? clientUni.getBlockNumber() : Promise.resolve(null),
+          addresses.guard ? clientLasna.getBlockNumber() : Promise.resolve(null),
+        ])
+
         const [baseLogs, uniLogs, rebalancedLogs, gapLogs] = await Promise.all([
-          addresses.poolBase
-            ? clientBase.getContractEvents({
-                address: addresses.poolBase,
-                abi: mockPoolAbi,
-                eventName: 'Sync',
-                fromBlock: 'earliest',
-                toBlock: 'latest',
-              })
+          addresses.poolBase && baseLatest !== null
+            ? fetchWindowed('baseSync', baseLatest, (fromBlock, toBlock) =>
+                clientBase.getContractEvents({
+                  address: addresses.poolBase!,
+                  abi: mockPoolAbi,
+                  eventName: 'Sync',
+                  fromBlock,
+                  toBlock,
+                }),
+              )
             : Promise.resolve([]),
-          addresses.poolUni
-            ? clientUni.getContractEvents({
-                address: addresses.poolUni,
-                abi: mockPoolAbi,
-                eventName: 'Sync',
-                fromBlock: 'earliest',
-                toBlock: 'latest',
-              })
+          addresses.poolUni && uniLatest !== null
+            ? fetchWindowed('uniSync', uniLatest, (fromBlock, toBlock) =>
+                clientUni.getContractEvents({
+                  address: addresses.poolUni!,
+                  abi: mockPoolAbi,
+                  eventName: 'Sync',
+                  fromBlock,
+                  toBlock,
+                }),
+              )
             : Promise.resolve([]),
-          addresses.callback
-            ? clientUni.getContractEvents({
-                address: addresses.callback,
-                abi: callbackRebalanceAbi,
-                eventName: 'Rebalanced',
-                fromBlock: 'earliest',
-                toBlock: 'latest',
-              })
+          addresses.callback && uniLatest !== null
+            ? fetchWindowed('uniRebalanced', uniLatest, (fromBlock, toBlock) =>
+                clientUni.getContractEvents({
+                  address: addresses.callback!,
+                  abi: callbackRebalanceAbi,
+                  eventName: 'Rebalanced',
+                  fromBlock,
+                  toBlock,
+                }),
+              )
             : Promise.resolve([]),
-          addresses.guard
-            ? clientLasna.getContractEvents({
-                address: addresses.guard,
-                abi: reactiveGuardAbi,
-                eventName: 'GapCrossed',
-                fromBlock: 'earliest',
-                toBlock: 'latest',
-              })
+          addresses.guard && lasnaLatest !== null
+            ? fetchWindowed('lasnaGap', lasnaLatest, (fromBlock, toBlock) =>
+                clientLasna.getContractEvents({
+                  address: addresses.guard!,
+                  abi: reactiveGuardAbi,
+                  eventName: 'GapCrossed',
+                  fromBlock,
+                  toBlock,
+                }),
+              )
             : Promise.resolve([]),
         ])
 

@@ -9,7 +9,7 @@ export const baseSepolia = defineChain({
   name: 'Base Sepolia',
   nativeCurrency: { name: 'Sepolia Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: {
-    default: { http: [import.meta.env.VITE_BASE_SEPOLIA_RPC ?? 'https://sepolia.base.org'] },
+    default: { http: [import.meta.env.VITE_BASE_SEPOLIA_RPC || 'https://sepolia.base.org'] },
   },
   blockExplorers: {
     default: { name: 'Basescan', url: 'https://sepolia.basescan.org' },
@@ -22,7 +22,7 @@ export const unichainSepolia = defineChain({
   name: 'Unichain Sepolia',
   nativeCurrency: { name: 'Sepolia Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: {
-    default: { http: [import.meta.env.VITE_UNICHAIN_SEPOLIA_RPC ?? 'https://sepolia.unichain.org'] },
+    default: { http: [import.meta.env.VITE_UNICHAIN_SEPOLIA_RPC || 'https://sepolia.unichain.org'] },
   },
   blockExplorers: {
     default: { name: 'Uniscan', url: 'https://sepolia.uniscan.xyz' },
@@ -35,7 +35,7 @@ export const lasna = defineChain({
   name: 'Reactive Lasna',
   nativeCurrency: { name: 'Reactive', symbol: 'lREACT', decimals: 18 },
   rpcUrls: {
-    default: { http: [import.meta.env.VITE_LASNA_RPC ?? 'https://lasna-rpc.rnk.dev/'] },
+    default: { http: [import.meta.env.VITE_LASNA_RPC || 'https://lasna-rpc.rnk.dev/'] },
   },
   blockExplorers: {
     default: { name: 'Reactscan', url: 'https://lasna.reactscan.net' },
