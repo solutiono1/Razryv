@@ -13,6 +13,8 @@ Built for the **Reactive Omni Buildathon** · track **Every Second Counts**.
 ![Status](https://img.shields.io/badge/status-live%20on%20Lasna%20testnet-28c840)
 ![License](https://img.shields.io/badge/license-BUSL--1.1-3478F6)
 
+**Live demo:** [razryv.pages.dev](https://razryv.pages.dev)
+
 ---
 
 ## Quickstart
