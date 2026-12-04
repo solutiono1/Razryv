@@ -107,9 +107,9 @@ export default function Footer() {
               aria-label={s.label}
               target="_blank"
               rel="noreferrer"
-              className="text-cream/45 transition-colors hover:text-cream"
+              className="text-cream/65 transition-colors hover:text-cream"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <path d={s.path} />
               </svg>
             </a>

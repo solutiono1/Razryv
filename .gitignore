@@ -16,3 +16,6 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# demo recording assets (large video files, not part of the app)
+demo/
